@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KUHRSA Public Website
 
-## Getting Started
+The public-facing Next.js website for the Kisii University Human Resource Students' Association (KUHRSA). It presents public organization information and provides entry points to the authenticated KUHRSA portal.
 
-First, run the development server:
+## Related repositories
+
+- [KUHRSA Member and Administration portal](https://github.com/hlestakovjames/kuhrsa-portal)
+- [KUHRSA backend API](https://github.com/hlestakovjames/kuhrsa-backend)
+- [KUHRSA system documentation](https://github.com/hlestakovjames/kuhrsa-documentation)
+
+For project context and implementation ownership, read the documentation repository's [Collaborator Start Here](https://github.com/hlestakovjames/kuhrsa-documentation/blob/main/COLLABORATOR-START-HERE.md) and [system architecture](https://github.com/hlestakovjames/kuhrsa-documentation/blob/main/03-system-architecture/system-architecture.md).
+
+## Technology
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+
+Exact dependency versions and scripts are maintained in `package.json` and the lockfile.
+
+## Setup
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the local URL printed by Next.js in the terminal (the default is usually `http://localhost:3000`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Development server
+npm run dev
 
-## Learn More
+# Production build
+npm run build
 
-To learn more about Next.js, take a look at the following resources:
+# Start the built application
+npm run start
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Lint
+npm run lint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Application responsibilities and content
 
-## Deploy on Vercel
+This repository owns the public website presentation, public navigation and links into the authenticated portal. The public website is a separate application from the authenticated Member and Administration portal.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The current architecture intends routine public organization content to be managed through approved backend content-management capabilities and delivered through public read APIs. The earlier source audit did not verify a complete live CMS/public-content API integration; public content was observed to be authored or locally supplied in the website. Do not describe the CMS or dynamic content delivery as operational until the backend contract and runtime integration are implemented and verified.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Do not move authentication, member administration or privileged business rules into the public website. Those responsibilities belong to the authenticated portal and backend API.
+
+## Engineering rules
+
+- Preserve the public site's established visual identity, responsive behavior and public navigation unless a change is approved.
+- Keep public content distinct from private member and administrative data.
+- Do not expose credentials, private API tokens or member personal data in public bundles.
+- Do not introduce local content as if it were dynamically managed by a CMS.
+- Update this README and the central architecture/content-delivery documentation in the same PR when responsibilities or integration behavior change.
+- Use feature branches and reviewable PRs; do not push directly to `main`.
+
+## Deployment
+
+Follow the current project-owner deployment process and controlled operations documentation. Do not deploy or change production configuration without explicit approval.
