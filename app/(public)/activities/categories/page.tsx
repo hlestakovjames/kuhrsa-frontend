@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import { getPublicActivities } from "@/lib/publicEvents";
 
 const categories = [
   {
@@ -40,7 +41,13 @@ const categories = [
   },
 ];
 
-export default function ActivityCategoriesPage() {
+export default async function ActivityCategoriesPage() {
+  const publishedActivities = await getPublicActivities();
+  const existingSlugs = new Set(categories.map((category) => category.slug));
+  const publishedCategories = Array.from(new Set(publishedActivities.map((activity) => activity.category?.trim()).filter((category): category is string => Boolean(category))))
+    .map((title) => ({ title, slug: title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), description: `Published KUHRSA activities in the ${title} category.` }))
+    .filter((category) => category.slug && !existingSlugs.has(category.slug));
+  const allCategories = [...categories, ...publishedCategories];
   return (
     <>
       <PageHero
@@ -64,7 +71,7 @@ export default function ActivityCategoriesPage() {
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category, index) => (
+            {allCategories.map((category, index) => (
               <Link
                 key={category.slug}
                 href={`/activities/category/${category.slug}`}

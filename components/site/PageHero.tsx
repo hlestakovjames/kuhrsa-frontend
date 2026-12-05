@@ -65,6 +65,7 @@ export default function PageHero({
               src={image}
               alt={imageAlt}
               fill
+              unoptimized={image.startsWith("http")}
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
               priority

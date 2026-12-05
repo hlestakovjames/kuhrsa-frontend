@@ -64,3 +64,16 @@ Do not move authentication, member administration or privileged business rules i
 ## Deployment
 
 Follow the current project-owner deployment process and controlled operations documentation. Do not deploy or change production configuration without explicit approval.
+
+## Published Events & Activities
+
+The public website is the canonical presentation layer for published KUHRSA events and activities. The Events and Activities sections consume the backend's read-only published-record API and populate the site's existing page structures and editorial presentation conventions rather than creating a parallel content experience.
+
+- Events: `/events`, `/events/upcoming`, `/events/calendar`, `/events/featured`, `/events/past`, `/events/category/:slug` and `/events/:slug`.
+- Activities: `/activities`, `/activities/current`, `/activities/featured`, `/activities/past`, `/activities/calendar`, `/activities/categories`, `/activities/category/:slug` and `/activities/:slug`.
+
+Both kinds use the shared backend Event domain and public projection; the `kind` field keeps their public sections distinct. The site renders published titles, summaries, descriptions, categories, cover images, featured status, dates and venue information. Existing PageHero, site header/footer, page structures, detail/sidebar conventions and editorial card patterns are reused. Existing curated evergreen Activity initiatives remain part of the Activities experience alongside published administrator-managed records.
+
+Configure the server-side `KUHRSA_API_URL` to the backend origin. The frontend helper falls back to `NEXT_PUBLIC_API_URL` and then a local development URL; use the server-side variable in deployed environments where possible. Drafts and internal participant, attendance, logistics and document data are not public.
+
+Implementation is tracked in the draft [public website PR #3](https://github.com/hlestakovjames/kuhrsa-frontend/pull/3). Its current CI checks pass. Runtime publication testing remains with the project owner; these changes are not merged or deployed.
