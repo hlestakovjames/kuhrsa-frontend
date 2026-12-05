@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import { formatPublicEventDate, getPublicEvents } from "@/lib/publicEvents";
 
 const categoryData = {
   academic: {
@@ -42,36 +42,7 @@ const categoryData = {
   },
 };
 
-const events = [
-  {
-    title: "KUHRSA Leadership Forum",
-    slug: "kuhrsa-leadership-forum",
-    category: "leadership",
-    categoryLabel: "Leadership",
-    image: "/images/kuhrsa/general/STD@HRSA.jpeg",
-  },
-  {
-    title: "Professional Development Session",
-    slug: "professional-development-session",
-    category: "professional-development",
-    categoryLabel: "Professional Development",
-    image: "/images/kuhrsa/general/hrsa.students.jpeg",
-  },
-  {
-    title: "Student Networking Session",
-    slug: "student-networking-session",
-    category: "networking",
-    categoryLabel: "Networking",
-    image: "/images/kuhrsa/general/HR.jpeg",
-  },
-  {
-    title: "Academic & Career Dialogue",
-    slug: "academic-career-dialogue",
-    category: "academic",
-    categoryLabel: "Academic",
-    image: "/images/kuhrsa/general/HR_KSU.jpeg",
-  },
-];
+
 
 export function generateStaticParams() {
   return Object.keys(categoryData).map((slug) => ({
@@ -93,8 +64,9 @@ export default async function EventCategoryPage({
     notFound();
   }
 
-  const categoryEvents = events.filter(
-    (event) => event.category === slug,
+  const publishedEvents = await getPublicEvents();
+  const categoryEvents = publishedEvents.filter((event) =>
+    (event.category ?? "").toLowerCase().trim().replace(/&/g, "-").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === slug,
   );
 
   return (
@@ -132,35 +104,17 @@ export default async function EventCategoryPage({
             <div className="mt-12 grid gap-7 md:grid-cols-2">
               {categoryEvents.map((event) => (
                 <Link
-                  key={event.slug}
-                  href={`/events/${event.slug}`}
-                  className="group overflow-hidden rounded-[2rem] bg-[#F4FAFC] ring-1 ring-black/10 transition hover:-translate-y-1 hover:shadow-xl"
+                  key={event.id}
+                  href={`/events/${event.publicSlug}`}
+                  className="group overflow-hidden rounded-[2rem] bg-[#F4FAFC] p-7 ring-1 ring-black/10 transition hover:-translate-y-1 hover:shadow-xl"
                 >
-                  <div className="relative aspect-[16/9] overflow-hidden">
-                    <Image
-                      src={event.image}
-                      alt={event.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  </div>
-
-                  <div className="p-7">
-                    <p className="text-xs font-black uppercase tracking-[0.14em] text-[#168DB8]">
-                      {event.categoryLabel}
-                    </p>
-
-                    <h3 className="mt-3 text-2xl font-black">
-                      {event.title}
-                    </h3>
-
-                    <span className="mt-5 inline-block font-bold text-[#F700BA] transition group-hover:translate-x-1">
-                      View Event →
-                    </span>
-                  </div>
+                  {event.coverImageUrl ? <div role="img" aria-label={event.title} className="mb-5 aspect-[16/9] rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url("${event.coverImageUrl}")` }} /> : null}
+                  <p className="text-xs font-black uppercase tracking-[0.14em] text-[#168DB8]">{event.category ?? category.title}</p>
+                  <h3 className="mt-3 text-2xl font-black text-[#0B2633]">{event.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-black/60">{event.publicSummary ?? event.description ?? "Official KUHRSA event details."}</p>
+                  <p className="mt-4 text-xs font-bold text-black/50">{formatPublicEventDate(event.startsAt)}</p>
                 </Link>
-              ))}
+              ))}))}
             </div>
           ) : (
             <div className="mt-12 rounded-[2rem] bg-[#F4FAFC] p-10 text-center ring-1 ring-black/10">
