@@ -69,7 +69,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <div>
             {event.coverImageUrl ? (
               <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem]">
-                <Image src={event.coverImageUrl} alt={event.title} fill priority sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" />
+                <Image src={event.coverImageUrl} alt={event.title} fill unoptimized priority sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" />
               </div>
             ) : null}
             <div className="mt-10">
