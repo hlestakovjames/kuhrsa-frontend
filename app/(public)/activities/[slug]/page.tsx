@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/site/PageHero";
 import ShareButtons from "@/components/site/ShareButtons";
 import { createShareMetadata } from "@/lib/seo/shareMetadata";
+import { formatPublicEventDate, getPublicActivities } from "@/lib/publicEvents";
 
 const activities = [
   {
@@ -67,9 +68,32 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
+  const publishedActivities = await getPublicActivities();
+  const publishedActivity = publishedActivities.find((item) => item.publicSlug === slug);
   const activity = activities.find(
     (item) => item.slug === slug,
   );
+
+  if (publishedActivity) {
+    const description = publishedActivity.description ?? publishedActivity.publicSummary ?? "Further details will be shared by KUHRSA.";
+    return (
+      <>
+        <PageHero eyebrow={publishedActivity.category ?? "KUHRSA Activity"} title={publishedActivity.title} description={publishedActivity.publicSummary ?? description} image={publishedActivity.coverImageUrl ?? "/images/kuhrsa/general/STD@KISII.jpeg"} imageAlt={publishedActivity.title} />
+        <article className="bg-white">
+          <div className="mx-auto max-w-5xl px-5 py-16 lg:px-8 lg:py-20">
+            <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
+              <div>
+                {publishedActivity.coverImageUrl ? <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem]"><Image src={publishedActivity.coverImageUrl} alt={publishedActivity.title} fill priority sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" /></div> : null}
+                <div className="mt-10"><p className="text-sm font-black uppercase tracking-[0.18em] text-[#168DB8]">About the Activity</p><h2 className="mt-3 text-3xl font-black text-[#0B2633]">{publishedActivity.title}</h2><p className="mt-5 whitespace-pre-line text-base leading-8 text-black/65">{description}</p></div>
+              </div>
+              <aside className="h-fit rounded-[2rem] bg-[#F4FAFC] p-7 ring-1 ring-black/10"><p className="text-sm font-black uppercase tracking-[0.18em] text-[#168DB8]">Activity Details</p><div className="mt-6 space-y-5"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-black/40">Category</p><p className="mt-1 font-bold text-[#0B2633]">{publishedActivity.category ?? "Activity"}</p></div><div><p className="text-xs font-black uppercase tracking-[0.14em] text-black/40">Schedule</p><p className="mt-1 font-bold text-[#0B2633]">{formatPublicEventDate(publishedActivity.startsAt)}</p></div><div><p className="text-xs font-black uppercase tracking-[0.14em] text-black/40">Venue</p><p className="mt-1 font-bold text-[#0B2633]">{publishedActivity.venue?.name ?? "To be announced"}</p>{publishedActivity.venue?.location ? <p className="mt-1 text-sm text-black/55">{publishedActivity.venue.location}</p> : null}</div></div><Link href="/contact" className="mt-8 inline-flex w-full justify-center rounded-full bg-[#F700BA] px-5 py-3 text-sm font-black text-white transition hover:bg-[#CE26A4]">Ask About This Activity</Link></aside>
+            </div>
+            <ShareButtons title={publishedActivity.title} url={`/activities/${publishedActivity.publicSlug}`} label="Share this activity" />
+          </div>
+        </article>
+      </>
+    );
+  }
 
   if (!activity) {
     return {};
