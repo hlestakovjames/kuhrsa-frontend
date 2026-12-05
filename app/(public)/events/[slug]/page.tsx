@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import PageHero from "@/components/site/PageHero";
 import ShareButtons from "@/components/site/ShareButtons";
@@ -60,18 +61,25 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         eyebrow={event.category ?? (event.kind === "ACTIVITY" ? "KUHRSA Activity" : "KUHRSA Event")}
         title={event.title}
         description={event.publicSummary ?? event.description ?? "Official KUHRSA event details."}
-        image="/images/kuhrsa/general/HR_KSU.jpeg"
-        imageAlt="KUHRSA event"
+        image={event.coverImageUrl ?? "/images/kuhrsa/general/HR_KSU.jpeg"}
+        imageAlt={event.title}
       />
       <article className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1.4fr_0.8fr] lg:px-8 lg:py-20">
           <div>
+            {event.coverImageUrl ? (
+              <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem]">
+                <Image src={event.coverImageUrl} alt={event.title} fill priority sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" />
+              </div>
+            ) : null}
+            <div className="mt-10">
             <p className="text-sm font-black uppercase tracking-[0.2em] text-[#168DB8]">About this {event.kind.toLowerCase()}</p>
             <h2 className="mt-3 text-3xl font-black text-[#0B2633]">{event.title}</h2>
             <p className="mt-5 whitespace-pre-line text-base leading-8 text-black/65">{event.description ?? event.publicSummary ?? "Further details will be shared by KUHRSA."}</p>
             <ShareButtons title={event.title} url={`/events/${event.publicSlug}`} label="Share this event" />
+            </div>
           </div>
-          <aside className="h-fit rounded-3xl bg-[#F4FAFC] p-7 ring-1 ring-black/10">
+          <aside className="h-fit rounded-[2rem] bg-[#F4FAFC] p-7 ring-1 ring-black/10">
             <p className="text-sm font-black uppercase tracking-[0.18em] text-[#168DB8]">Event details</p>
             <div className="mt-6 space-y-5">
               <div><p className="text-xs font-black uppercase tracking-wider text-black/40">Starts</p><p className="mt-1 font-bold text-[#0B2633]">{dateTime(event.startsAt)}</p></div>
