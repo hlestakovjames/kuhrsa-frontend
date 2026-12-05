@@ -26,6 +26,11 @@ export async function getPublicEvents(archive = false): Promise<PublicEvent[]> {
   }
 }
 
+export async function getPublicActivities(archive = false): Promise<PublicEvent[]> {
+  const records = await getPublicEvents(archive);
+  return records.filter((record) => record.kind === "ACTIVITY");
+}
+
 export function formatPublicEventDate(value: string) {
   return new Intl.DateTimeFormat("en-KE", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Nairobi" }).format(new Date(value));
 }
