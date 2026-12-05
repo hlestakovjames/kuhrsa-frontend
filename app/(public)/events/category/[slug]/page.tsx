@@ -114,7 +114,7 @@ export default async function EventCategoryPage({
                   <p className="mt-3 text-sm leading-6 text-black/60">{event.publicSummary ?? event.description ?? "Official KUHRSA event details."}</p>
                   <p className="mt-4 text-xs font-bold text-black/50">{formatPublicEventDate(event.startsAt)}</p>
                 </Link>
-              ))}))}
+              ))}
             </div>
           ) : (
             <div className="mt-12 rounded-[2rem] bg-[#F4FAFC] p-10 text-center ring-1 ring-black/10">
