@@ -31,6 +31,7 @@ export default function PublicContentCard({
             src={image}
             alt={title}
             fill
+            unoptimized={image.startsWith("http")}
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-cover transition duration-500 group-hover:scale-105"
           />
