@@ -32,7 +32,7 @@ const activities = [
 ];
 
 export default async function FeaturedActivitiesPage() {
-  const published = await getPublicActivities().filter((activity) => activity.isFeatured);
+  const published = (await getPublicActivities()).filter((activity) => activity.isFeatured);
   return (
     <>
       <PageHero
