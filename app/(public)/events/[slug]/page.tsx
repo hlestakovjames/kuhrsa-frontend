@@ -12,6 +12,7 @@ type PublicEvent = {
   publicSummary: string | null;
   description: string | null;
   category: string | null;
+  coverImageUrl: string | null;
   kind: "EVENT" | "ACTIVITY";
   startsAt: string;
   endsAt: string;
@@ -43,6 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: event.title,
     description: event.publicSummary ?? event.description ?? "Official KUHRSA event details.",
     path: `/events/${event.publicSlug}`,
+    image: event.coverImageUrl ?? "/images/kuhrsa/general/HR_KSU.jpeg",
     type: "website",
   });
 }
