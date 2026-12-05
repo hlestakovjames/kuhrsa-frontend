@@ -56,6 +56,7 @@ export default async function EventsPage() {
                 {featured.map((event) => (
                   <Link key={event.id} href={`/events/${event.publicSlug}`} className="rounded-3xl bg-[#F4FAFC] p-7 ring-1 ring-black/10 transition hover:-translate-y-1 hover:shadow-lg">
                     <p className="text-xs font-black uppercase tracking-wider text-[#168DB8]">{event.category ?? (event.kind === "ACTIVITY" ? "Activity" : "Event")}</p>
+                    {event.coverImageUrl ? <div role="img" aria-label={event.title} className="mb-5 aspect-[16/9] rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url("${event.coverImageUrl}")` }} /> : null}
                     <h3 className="mt-3 text-2xl font-black text-[#0B2633]">{event.title}</h3>
                     <p className="mt-3 text-sm leading-7 text-black/60">{event.publicSummary ?? event.description ?? "Official KUHRSA event details."}</p>
                     <p className="mt-5 text-xs font-bold text-black/50">{eventDate(event.startsAt)} · {event.venue?.name ?? "Venue to be announced"}</p>
@@ -79,6 +80,7 @@ export default async function EventsPage() {
                 {upcoming.map((event) => (
                   <Link key={event.id} href={`/events/${event.publicSlug}`} className="rounded-2xl border border-black/10 p-6 transition hover:border-[#168DB8] hover:shadow-md">
                     <p className="text-xs font-black uppercase tracking-wider text-[#168DB8]">{event.category ?? (event.kind === "ACTIVITY" ? "Activity" : "Event")}</p>
+                    {event.coverImageUrl ? <div role="img" aria-label={event.title} className="mb-4 aspect-[16/9] rounded-xl bg-cover bg-center" style={{ backgroundImage: `url("${event.coverImageUrl}")` }} /> : null}
                     <h3 className="mt-3 text-xl font-black text-[#0B2633]">{event.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-black/60">{event.publicSummary ?? event.description ?? "Official KUHRSA event details."}</p>
                     <p className="mt-4 text-xs font-bold text-black/50">{eventDate(event.startsAt)} · {event.venue?.name ?? "Venue to be announced"}</p>
