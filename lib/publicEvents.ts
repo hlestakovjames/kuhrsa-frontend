@@ -14,7 +14,7 @@ export type PublicEvent = {
 };
 
 async function getPublishedRecords(archive = false): Promise<PublicEvent[]> {
-  const apiUrl = (process.env.KUHRSA_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\\/+$/, "");
+  const apiUrl = (process.env.KUHRSA_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "");
   try {
     const endpoint = archive ? "/public/events/archive" : "/public/events";
     const response = await fetch(apiUrl + endpoint, { cache: "no-store" });
