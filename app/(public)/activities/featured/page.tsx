@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import PublicContentCard from "@/components/site/PublicContentCard";
+import { formatPublicEventDate, getPublicActivities } from "@/lib/publicEvents";
 
 const activities = [
   {
@@ -29,7 +31,8 @@ const activities = [
   },
 ];
 
-export default function FeaturedActivitiesPage() {
+export default async function FeaturedActivitiesPage() {
+  const published = await getPublicActivities().filter((activity) => activity.isFeatured);
   return (
     <>
       <PageHero
@@ -57,6 +60,7 @@ export default function FeaturedActivitiesPage() {
             </p>
           </div>
 
+          {published.length > 0 ? <div className="mt-10 grid gap-7 lg:grid-cols-3">{published.map((activity) => <PublicContentCard key={activity.id} href={`/activities/${activity.publicSlug}`} title={activity.title} category={activity.category ?? "KUHRSA Activity"} description={activity.publicSummary ?? activity.description} image={activity.coverImageUrl} meta={formatPublicEventDate(activity.startsAt)} featured />)}</div> : <p className="mt-8 text-sm text-black/50">No activities have been selected as featured yet.</p>}
           <div className="mt-12 grid gap-7 lg:grid-cols-3">
             {activities.map((activity) => (
               <Link
