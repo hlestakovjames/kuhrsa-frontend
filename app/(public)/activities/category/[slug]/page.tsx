@@ -88,14 +88,14 @@ export default async function ActivityCategoryPage({
 }) {
   const { slug } = await params;
 
-  const category =
-    categoryData[slug as keyof typeof categoryData];
+  const publishedActivities = (await getPublicActivities()).filter((activity) => (activity.category ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") === slug);
+  const category = categoryData[slug as keyof typeof categoryData] ?? (publishedActivities.length > 0
+    ? { title: `${publishedActivities[0].category ?? "Activity"} Activities`, description: `Explore KUHRSA activities in the ${publishedActivities[0].category ?? "selected"} category.`, image: "/images/kuhrsa/general/STD@KISII.jpeg" }
+    : null);
 
   if (!category) {
     notFound();
   }
-
-  const publishedActivities = (await getPublicActivities()).filter((activity) => (activity.category ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") === slug);
 
   const categoryActivities = activities.filter(
     (activity) => activity.category === slug,
