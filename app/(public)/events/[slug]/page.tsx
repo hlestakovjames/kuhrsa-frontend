@@ -21,7 +21,7 @@ type PublicEvent = {
 };
 
 async function getEvent(slug: string): Promise<PublicEvent | null> {
-  const apiUrl = (process.env.KUHRSA_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\\/+$/, "");
+  const apiUrl = (process.env.KUHRSA_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "");
   try {
     const response = await fetch(`${apiUrl}/public/events/${encodeURIComponent(slug)}`, { cache: "no-store" });
     if (!response.ok) return null;
