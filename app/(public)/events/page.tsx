@@ -1,48 +1,19 @@
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
-
-type PublicEvent = {
-  id: string;
-  publicSlug: string | null;
-  title: string;
-  publicSummary: string | null;
-  description: string | null;
-  category: string | null;
-  coverImageUrl: string | null;
-  isFeatured: boolean;
-  kind: "EVENT" | "ACTIVITY";
-  startsAt: string;
-  endsAt: string;
-  venue: { name: string; location: string | null } | null;
-};
-
-async function getPublishedEvents(): Promise<PublicEvent[]> {
-  const apiUrl = (process.env.KUHRSA_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "");
-  try {
-    const response = await fetch(`${apiUrl}/public/events`, { cache: "no-store" });
-    if (!response.ok) return [];
-    const rows = await response.json();
-    return Array.isArray(rows) ? rows.filter((event: PublicEvent) => event.publicSlug) : [];
-  } catch {
-    return [];
-  }
-}
-
-function eventDate(value: string) {
-  return new Intl.DateTimeFormat("en-KE", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Nairobi" }).format(new Date(value));
-}
+import PublicContentCard from "@/components/site/PublicContentCard";
+import { formatPublicEventDate, getPublicEvents } from "@/lib/publicEvents";
 
 export default async function EventsPage() {
-  const events = await getPublishedEvents();
+  const events = await getPublicEvents();
   const featured = events.filter((event) => event.isFeatured);
-  const upcoming = events.filter((event) => !event.isFeatured);
+  const regular = events.filter((event) => !event.isFeatured);
 
   return (
     <>
       <PageHero
-        eyebrow="KUHRSA Events & Activities"
+        eyebrow="KUHRSA Events"
         title="Connect, participate and grow together."
-        description="Discover officially published KUHRSA events, activities and opportunities to learn, connect and participate."
+        description="Discover officially published KUHRSA events and opportunities to learn, connect and participate."
         image="/images/kuhrsa/general/HR_KSU.jpeg"
         imageAlt="KUHRSA students attending an event"
       />
@@ -50,45 +21,57 @@ export default async function EventsPage() {
         <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
           {featured.length > 0 ? (
             <>
-              <p className="text-sm font-black uppercase tracking-[0.2em] text-[#168DB8]">Featured</p>
-              <h2 className="mt-3 text-4xl font-black tracking-tight text-[#0B2633]">Highlighted KUHRSA experiences.</h2>
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
+              <div className="max-w-3xl">
+                <p className="text-sm font-black uppercase tracking-[0.2em] text-[#168DB8]">Featured Events</p>
+                <h2 className="mt-3 text-4xl font-black tracking-tight md:text-5xl text-[#0B2633]">Experiences worth highlighting.</h2>
+                <p className="mt-5 leading-8 text-black/65">Explore events selected by KUHRSA for their relevance and opportunities for participation.</p>
+              </div>
+              <div className="mt-10 grid gap-7 lg:grid-cols-3">
                 {featured.map((event) => (
-                  <Link key={event.id} href={`/events/${event.publicSlug}`} className="rounded-3xl bg-[#F4FAFC] p-7 ring-1 ring-black/10 transition hover:-translate-y-1 hover:shadow-lg">
-                    <p className="text-xs font-black uppercase tracking-wider text-[#168DB8]">{event.category ?? (event.kind === "ACTIVITY" ? "Activity" : "Event")}</p>
-                    {event.coverImageUrl ? <div role="img" aria-label={event.title} className="mb-5 aspect-[16/9] rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url("${event.coverImageUrl}")` }} /> : null}
-                    <h3 className="mt-3 text-2xl font-black text-[#0B2633]">{event.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-black/60">{event.publicSummary ?? event.description ?? "Official KUHRSA event details."}</p>
-                    <p className="mt-5 text-xs font-bold text-black/50">{eventDate(event.startsAt)} · {event.venue?.name ?? "Venue to be announced"}</p>
-                    <span className="mt-6 inline-block font-bold text-[#F700BA]">View details →</span>
-                  </Link>
+                  <PublicContentCard
+                    key={event.id}
+                    href={`/events/${event.publicSlug}`}
+                    title={event.title}
+                    category={event.category ?? "KUHRSA Event"}
+                    description={event.publicSummary ?? event.description}
+                    image={event.coverImageUrl}
+                    meta={formatPublicEventDate(event.startsAt)}
+                    featured
+                  />
                 ))}
               </div>
             </>
           ) : null}
-
-          <div className="mt-12">
-            <p className="text-sm font-black uppercase tracking-[0.2em] text-[#168DB8]">Published events and activities</p>
-            <h2 className="mt-3 text-4xl font-black tracking-tight text-[#0B2633]">What’s coming up.</h2>
-            {events.length === 0 ? (
-              <div className="mt-8 rounded-3xl bg-[#F4FAFC] p-8 ring-1 ring-black/10">
-                <h3 className="text-xl font-black text-[#0B2633]">No upcoming events have been published yet.</h3>
-                <p className="mt-2 max-w-2xl text-sm leading-7 text-black/60">New KUHRSA events and activities will appear here once they have been approved and published by the organizing team.</p>
-              </div>
-            ) : (
-              <div className="mt-8 grid gap-5 md:grid-cols-2">
-                {upcoming.map((event) => (
-                  <Link key={event.id} href={`/events/${event.publicSlug}`} className="rounded-2xl border border-black/10 p-6 transition hover:border-[#168DB8] hover:shadow-md">
-                    <p className="text-xs font-black uppercase tracking-wider text-[#168DB8]">{event.category ?? (event.kind === "ACTIVITY" ? "Activity" : "Event")}</p>
-                    {event.coverImageUrl ? <div role="img" aria-label={event.title} className="mb-4 aspect-[16/9] rounded-xl bg-cover bg-center" style={{ backgroundImage: `url("${event.coverImageUrl}")` }} /> : null}
-                    <h3 className="mt-3 text-xl font-black text-[#0B2633]">{event.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-black/60">{event.publicSummary ?? event.description ?? "Official KUHRSA event details."}</p>
-                    <p className="mt-4 text-xs font-bold text-black/50">{eventDate(event.startsAt)} · {event.venue?.name ?? "Venue to be announced"}</p>
-                    <span className="mt-5 inline-block text-sm font-bold text-[#F700BA]">Explore event →</span>
-                  </Link>
+          <div className="mt-14">
+            <div className="max-w-3xl">
+              <p className="text-sm font-black uppercase tracking-[0.2em] text-[#168DB8]">Published Events</p>
+              <h2 className="mt-3 text-4xl font-black tracking-tight md:text-5xl text-[#0B2633]">What’s happening at KUHRSA.</h2>
+            </div>
+            {events.length ? (
+              <div className="mt-10 grid gap-7 md:grid-cols-2">
+                {regular.map((event) => (
+                  <PublicContentCard
+                    key={event.id}
+                    href={`/events/${event.publicSlug}`}
+                    title={event.title}
+                    category={event.category ?? "KUHRSA Event"}
+                    description={event.publicSummary ?? event.description}
+                    image={event.coverImageUrl}
+                    meta={formatPublicEventDate(event.startsAt)}
+                  />
                 ))}
               </div>
+            ) : (
+              <div className="mt-8 rounded-[2rem] bg-[#F4FAFC] p-8 ring-1 ring-black/10">
+                <h3 className="text-xl font-black text-[#0B2633]">No events have been published yet.</h3>
+                <p className="mt-2 max-w-2xl text-sm leading-7 text-black/60">New KUHRSA events will appear here once they have been reviewed and published by the organizing team.</p>
+              </div>
             )}
+          </div>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link href="/events/upcoming" className="rounded-full bg-[#168DB8] px-6 py-3 font-bold text-white transition hover:bg-[#0B2633]">Upcoming Events</Link>
+            <Link href="/events/calendar" className="rounded-full bg-[#F700BA] px-6 py-3 font-bold text-white transition hover:bg-[#CE26A4]">Event Calendar</Link>
+            <Link href="/events/past" className="rounded-full bg-[#F4FAFC] px-6 py-3 font-bold text-[#0B2633] ring-1 ring-black/10">Past Events</Link>
           </div>
         </div>
       </section>
