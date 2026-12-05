@@ -1,6 +1,5 @@
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
-import PublicContentCard from "@/components/site/PublicContentCard";
 import { formatPublicEventDate, getPublicActivities } from "@/lib/publicEvents";
 
 const activities = [
