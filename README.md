@@ -72,6 +72,12 @@ Do not move authentication, member administration or privileged business rules i
 ## Deployment
 
 Follow the current project-owner deployment process and controlled operations documentation. Do not deploy or change production configuration without explicit approval.
-\n## CMS private page preview (feature branch)\n\nThe `/preview/[token]` route fetches an explicitly granted page revision server-side from the CMS public preview API. It renders within the existing public route-group layout and reuses the shared `PageHero` component. Preview pages are dynamic, non-cached and carry noindex/nofollow metadata; the backend grant expires after 30 minutes. Configure `CMS_API_URL` or `NEXT_PUBLIC_API_URL` for the API origin in the server environment. Never place API credentials in the public frontend.\n\nThis route previews the first standard structured-page template. It does not replace existing specialized public routes or mean those routes are already CMS-managed. Runtime review requires the companion backend API and portal controls to be available in a non-production environment.\n
+
+## CMS private page preview (feature branch)
+
+The `/preview/[token]` route fetches an explicitly granted page revision server-side from the CMS public preview API. It renders within the existing public route-group layout and reuses the shared `PageHero` component. Preview pages are dynamic, non-cached and carry noindex/nofollow metadata; the backend grant expires after 30 minutes. Configure `CMS_API_URL` or `NEXT_PUBLIC_API_URL` for the API origin in the server environment. Never place API credentials in the public frontend.
+
+This route previews the first standard structured-page template. It does not replace existing specialized public routes or mean those routes are already CMS-managed. Runtime review requires the companion backend API and portal controls to be available in a non-production environment.
+
 
 Published CMS standard pages are resolved by the root dynamic slug route only when no existing static route matches. Existing specialized routes keep precedence and their current implementation. CMS slug resolution defaults to the verified organization code `KUHRSA`; set the server-only `CMS_ORGANIZATION_CODE` only if the deployment targets a different organization. The public read API uses a 60-second revalidation window. The private `/preview/[token]` route remains dynamic, no-store and noindex.
