@@ -1,8 +1,8 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
 import { notFound } from "next/navigation";
 import GalleryCategoryLanding from "@/components/gallery/GalleryCategoryLanding";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const categoryData = {
   events: { title: "Event Albums", description: "Visual memories from KUHRSA events and organized occasions.", category: "Events", image: "/images/kuhrsa/general/STD@HRSA.jpeg" },
