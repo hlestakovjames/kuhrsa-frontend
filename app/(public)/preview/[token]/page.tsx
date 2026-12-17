@@ -1,102 +1,160 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
-import PageHero from "@/components/site/PageHero";
+import type { Metadata } from "next";
+
+import BlogArticleContent from "@/components/blog/BlogArticleContent";
+import CmsPageRenderer, { type CmsPagePreviewContent } from "@/components/cms/CmsPageRenderer";
+import type { BlogBodyBlock, BlogPost, BlogTaxonomy } from "@/lib/blog";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
-type PreviewSection = {
-  heading?: unknown;
-  body?: unknown;
-  imageUrl?: unknown;
-  imageAlt?: unknown;
-};
-
-type CmsPreview = {
-  title: string;
-  slug: string;
-  introduction: string | null;
-  sections: PreviewSection[];
-  seoTitle: string | null;
-  seoDescription: string | null;
-  heroImageUrl: string | null;
-  heroImageAlt: string | null;
+type PreviewContent = Record<string, unknown>;
+type PreviewEnvelope = {
+  contentType: "PAGE" | "ARTICLE";
+  revisionId: string;
   revisionNumber: number;
+  expiresAt: string;
   preview: true;
+  content: PreviewContent;
 };
 
-async function getPreview(token: string): Promise<CmsPreview | null> {
-  const apiUrl = process.env.CMS_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+async function getPreview(token: string): Promise<PreviewEnvelope | null> {
+  const apiUrl = (process.env.CMS_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "");
   try {
     const response = await fetch(
       `${apiUrl}/cms/public/preview/${encodeURIComponent(token)}`,
-      { cache: "no-store", headers: { "Cache-Control": "no-store" } },
+      { cache: "no-store", headers: { Accept: "application/json", "Cache-Control": "no-store" } },
     );
     if (!response.ok) return null;
-    return await response.json() as CmsPreview;
+
+    const raw: unknown = await response.json();
+    if (!isRecord(raw)) return null;
+    const content = isRecord(raw.content) ? raw.content : raw;
+    const contentType = raw.contentType === "ARTICLE"
+      ? "ARTICLE"
+      : raw.contentType === "PAGE" || Array.isArray(content.sections)
+        ? "PAGE"
+        : Array.isArray(content.body) ? "ARTICLE" : null;
+
+    if (!contentType || typeof content.title !== "string") return null;
+    return {
+      contentType,
+      revisionId: typeof raw.revisionId === "string" ? raw.revisionId : "",
+      revisionNumber: typeof raw.revisionNumber === "number" ? raw.revisionNumber : 1,
+      expiresAt: typeof raw.expiresAt === "string" ? raw.expiresAt : "",
+      preview: true,
+      content,
+    };
   } catch {
     return null;
   }
+}
+
+function asString(value: unknown, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+
+function toPage(content: PreviewContent): CmsPagePreviewContent {
+  return {
+    title: asString(content.title, "Untitled page"),
+    slug: asString(content.slug),
+    introduction: typeof content.introduction === "string" ? content.introduction : null,
+    sections: Array.isArray(content.sections) ? content.sections.filter(isRecord) : [],
+    seoTitle: typeof content.seoTitle === "string" ? content.seoTitle : null,
+    seoDescription: typeof content.seoDescription === "string" ? content.seoDescription : null,
+    heroImageUrl: typeof content.heroImageUrl === "string" ? content.heroImageUrl : null,
+    heroImageAlt: typeof content.heroImageAlt === "string" ? content.heroImageAlt : null,
+  };
+}
+
+function toArticle(content: PreviewContent): BlogPost {
+  const taxonomies = Array.isArray(content.taxonomies)
+    ? content.taxonomies.filter(isRecord).map((item) => ({
+        type: asString(item.type, "TAG") as BlogTaxonomy["type"],
+        name: asString(item.name),
+        slug: asString(item.slug),
+      }))
+    : [];
+  const taxonomy = (type: BlogTaxonomy["type"]) => taxonomies.find((item) => item.type === type);
+  const category = taxonomy("CATEGORY");
+  const topic = taxonomy("TOPIC");
+  const contributor = taxonomy("CONTRIBUTOR");
+  const series = taxonomy("SERIES");
+  const publishedAt = null;
+
+  return {
+    slug: asString(content.slug),
+    title: asString(content.title, "Untitled article"),
+    subtitle: typeof content.subtitle === "string" ? content.subtitle : null,
+    category: category?.name ?? "KUHRSA Blog",
+    categorySlug: category?.slug ?? "",
+    topic: topic?.name ?? "",
+    topicSlug: topic?.slug ?? "",
+    contributor: asString(content.authorName, contributor?.name ?? "KUHRSA Editorial Team"),
+    contributorSlug: contributor?.slug ?? "",
+    series: series?.name,
+    seriesSlug: series?.slug,
+    date: "",
+    publishedAt,
+    readingTime: asString(content.readingTime),
+    image: asString(content.coverImageUrl, "/images/kuhrsa/general/STUDENTS.jpeg"),
+    imageAlt: asString(content.coverImageAlt, asString(content.title, "KUHRSA article image")),
+    intro: asString(content.introduction, asString(content.excerpt)),
+    content: Array.isArray(content.body) ? content.body as BlogBodyBlock[] : [],
+    featured: content.featured === true,
+    editorPick: content.editorPick === true,
+    seoTitle: typeof content.seoTitle === "string" ? content.seoTitle : null,
+    seoDescription: typeof content.seoDescription === "string" ? content.seoDescription : null,
+    taxonomies,
+  };
 }
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ token: string }>;
-}) {
+}): Promise<Metadata> {
   const { token } = await params;
-  const page = await getPreview(token);
+  const preview = await getPreview(token);
+  const content = preview?.content;
   return {
-    title: page?.seoTitle || page?.title || "KUHRSA page preview",
-    description: page?.seoDescription || page?.introduction || "Private KUHRSA CMS preview.",
+    title: asString(content?.seoTitle, asString(content?.title, "KUHRSA content preview")),
+    description: asString(content?.seoDescription, asString(content?.introduction, "Private KUHRSA content preview.")),
     robots: { index: false, follow: false, noarchive: true, nosnippet: true },
   };
 }
 
-export default async function CmsPagePreview({
+export default async function CmsContentPreview({
   params,
 }: {
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const page = await getPreview(token);
-  if (!page) notFound();
+  const preview = await getPreview(token);
+  if (!preview) notFound();
 
-  const sections = Array.isArray(page.sections) ? page.sections : [];
   return (
     <>
       <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-center text-xs font-bold text-amber-900">
-        PRIVATE REVIEW PREVIEW · Revision {page.revisionNumber} · Not published
+        PRIVATE REVIEW PREVIEW · {preview.contentType === "ARTICLE" ? "Article" : "Page"} · Revision {preview.revisionNumber} · Not published
       </div>
-      <PageHero
-        eyebrow="KUHRSA · Page preview"
-        title={page.title}
-        description={page.introduction || undefined}
-        image={page.heroImageUrl || "/images/kuhrsa/general/HR.jpeg"}
-        imageAlt={page.heroImageAlt || "KUHRSA community"}
-      />
-      <div className="bg-white">
-        <div className="mx-auto max-w-7xl space-y-8 px-5 py-12 lg:px-8 lg:py-16">
-          {sections.length === 0 ? (
-            <p className="rounded-2xl bg-[#F4FAFC] p-6 text-sm leading-7 text-black/55">
-              This draft does not contain any page sections yet.
+      {preview.contentType === "PAGE" ? (
+        <CmsPageRenderer page={toPage(preview.content)} />
+      ) : (
+        <>
+          {preview.content.taxonomySnapshotAvailable === false && (
+            <p className="mx-auto max-w-5xl px-5 pt-6 text-sm text-amber-800">
+              This saved revision predates taxonomy snapshots. Its original category and topic assignments cannot be verified.
             </p>
-          ) : sections.map((section, index) => {
-            const heading = typeof section.heading === "string" ? section.heading : "";
-            const body = typeof section.body === "string" ? section.body : "";
-            const imageUrl = typeof section.imageUrl === "string" ? section.imageUrl : "";
-            const imageAlt = typeof section.imageAlt === "string" ? section.imageAlt : heading || page.title;
-            if (!heading && !body && !imageUrl) return null;
-            return (
-              <section key={index} className="rounded-3xl bg-[#F4FAFC] p-6 sm:p-8">
-                {heading && <h2 className="text-2xl font-black tracking-tight text-[#0B2633] sm:text-3xl">{heading}</h2>}
-                {body && <p className="mt-4 whitespace-pre-wrap text-sm leading-8 text-black/65 sm:text-base">{body}</p>}
-                {imageUrl && <Image src={imageUrl} alt={imageAlt} width={1200} height={675} sizes="(max-width: 1024px) 100vw, 80vw" className="mt-6 max-h-[460px] w-full rounded-2xl object-cover" />}
-              </section>
-            );
-          })}
-        </div>
-      </div>
+          )}
+          <BlogArticleContent post={toArticle(preview.content)} />
+        </>
+      )}
     </>
   );
 }
