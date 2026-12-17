@@ -14,6 +14,7 @@ export default function BannerPreviewRenderer({ banner }: { banner: BannerPrevie
   return <HeroSlider slides={[{
     image: banner.mediaUrl,
     unoptimized: true,
+    imageAlt: banner.mediaAlt || banner.title,
     eyebrow: banner.eyebrow || "KUHRSA",
     title: banner.title,
     description: banner.message,
