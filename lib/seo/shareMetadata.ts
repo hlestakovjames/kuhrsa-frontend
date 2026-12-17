@@ -33,6 +33,7 @@ export function createShareMetadata({
   return {
     title,
     description,
+    alternates: { canonical: pageUrl },
     metadataBase: new URL(`${siteUrl}/`),
 
     openGraph: {
