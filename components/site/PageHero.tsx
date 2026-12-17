@@ -12,6 +12,7 @@ type PageHeroProps = {
     href: string;
   };
   reverse?: boolean;
+  unoptimized?: boolean;
 };
 
 export default function PageHero({
@@ -22,6 +23,7 @@ export default function PageHero({
   imageAlt = "",
   cta,
   reverse = false,
+  unoptimized = false,
 }: PageHeroProps) {
   return (
     <section className="bg-[#F4FAFC]">
@@ -68,6 +70,7 @@ export default function PageHero({
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
               priority
+              unoptimized={unoptimized}
             />
 
             <div className="absolute inset-0 bg-black/10" />
