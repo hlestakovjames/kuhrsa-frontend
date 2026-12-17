@@ -33,6 +33,7 @@ export default function GalleryCollectionRenderer({ gallery }: { gallery: Galler
         description={gallery.description || "Explore moments from the KUHRSA community."}
         image={cover}
         imageAlt={gallery.coverImageAlt || gallery.title}
+        unoptimized
       />
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
