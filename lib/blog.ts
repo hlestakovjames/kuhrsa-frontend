@@ -1,6 +1,6 @@
 import "server-only";
 export type BlogTaxonomy={type:"CATEGORY"|"TOPIC"|"SERIES"|"CONTRIBUTOR"|"TAG";name:string;slug:string};
-export type BlogBodyBlock={type?:string;text?:string;content?:string;value?:string;heading?:string;mediaRef?:string;url?:string;alt?:string;caption?:string;items?:string[];[key:string]:unknown};
+export type BlogBodyBlock={type?:string;text?:string;content?:string;value?:string;heading?:string;body?:string;mediaRef?:string;url?:string;alt?:string;altText?:string;caption?:string;items?:string[];[key:string]:unknown};
 export type BlogPost={slug:string;title:string;subtitle?:string|null;category:string;categorySlug:string;topic:string;topicSlug:string;contributor:string;contributorSlug:string;series?:string;seriesSlug?:string;date:string;publishedAt:string|null;readingTime:string;image:string;imageAlt:string;intro:string;content:BlogBodyBlock[];featured:boolean;editorPick:boolean;seoTitle?:string|null;seoDescription?:string|null;taxonomies:BlogTaxonomy[]};
 const API_URL=process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/,"");
 const ORG="KUHRSA";
