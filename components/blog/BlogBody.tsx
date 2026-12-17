@@ -49,7 +49,7 @@ export default function BlogBody({
         if (type === "LIST") {
           return (
             <ul key={index}>
-              {text.split("\\n").map((item, itemIndex) =>
+              {text.split("\n").map((item, itemIndex) =>
                 item.trim() ? <li key={itemIndex}>{item.trim()}</li> : null,
               )}
             </ul>
