@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import PageHero from "@/components/site/PageHero";
 import {getBlogPosts,getBlogTaxonomies} from "@/lib/blog";
-export const revalidate=60;
+export const dynamic="force-dynamic";
 export default async function BlogPage(){
  const [posts,categories,topics,contributors]=await Promise.all([getBlogPosts(),getBlogTaxonomies("CATEGORY"),getBlogTaxonomies("TOPIC"),getBlogTaxonomies("CONTRIBUTOR")]);
  const featured=posts.filter(p=>p.featured).slice(0,3);
