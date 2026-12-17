@@ -4,6 +4,7 @@ import Link from "next/link";
 import HeroSlider, {
   type HeroSlide,
 } from "@/components/site/HeroSlider";
+import { getBlogPosts } from "@/lib/blog";
 
 const PORTAL_LOGIN_URL =
   "https://kuhrsa-portal.vercel.app/login";
@@ -92,27 +93,6 @@ const programs = [
   },
 ];
 
-const blogStories = [
-  {
-    title: "What student leadership really means",
-    category: "Student Perspectives",
-    href: "/blog/student-leadership-really-means",
-    image: "/images/kuhrsa/general/STD@HRSA.jpeg",
-  },
-  {
-    title: "Building professional connections while at university",
-    category: "Career & Professional Growth",
-    href: "/blog/building-professional-connections",
-    image: "/images/kuhrsa/general/hrsa.students.jpeg",
-  },
-  {
-    title: "Finding your place in the KUHRSA community",
-    category: "Student Life",
-    href: "/blog/finding-your-place-kuhrsa",
-    image: "/images/kuhrsa/general/STUDENTS.jpeg",
-  },
-];
-
 const departments = [
   {
     title: "Department Directory",
@@ -182,7 +162,18 @@ const galleryAlbums = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const blogStories = await getBlogPosts()
+    .then(posts => posts.slice(0, 3).map(post => ({
+      title: post.title,
+      category: post.category,
+      href: `/blog/${post.slug}`,
+      image: post.image,
+      imageAlt: post.imageAlt,
+      intro: post.intro,
+    })))
+    .catch(() => []);
+
   return (
     <>
       {/* 1. Hero */}
@@ -759,6 +750,7 @@ export default function HomePage() {
             </Link>
           </div>
 
+          {blogStories.length > 0 ? (
           <div className="mt-10 grid gap-7 lg:grid-cols-3">
             {blogStories.map((story) => (
               <Link
@@ -769,7 +761,7 @@ export default function HomePage() {
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={story.image}
-                    alt={story.title}
+                    alt={story.imageAlt || story.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 33vw"
                     className="object-cover transition duration-500 group-hover:scale-105"
@@ -785,6 +777,7 @@ export default function HomePage() {
                     {story.title}
                   </h3>
 
+                  {story.intro && <p className="mt-3 line-clamp-3 text-sm leading-6 text-black/55">{story.intro}</p>}
                   <span className="mt-6 inline-block font-bold text-[#F700BA]">
                     Read Story →
                   </span>
@@ -792,6 +785,9 @@ export default function HomePage() {
               </Link>
             ))}
           </div>
+          ) : (
+            <p className="mt-10 rounded-2xl bg-white p-7 text-sm text-black/55 ring-1 ring-black/10">Published KUHRSA stories will appear here.</p>
+          )}
         </div>
       </section>
 
