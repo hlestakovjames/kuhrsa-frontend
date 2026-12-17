@@ -48,7 +48,7 @@ export type BlogPost = {
   taxonomies: BlogTaxonomy[];
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/+$/, "");
+const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
 const ORGANIZATION_CODE = "KUHRSA";
 
 function getEndpoint(path: string) {
