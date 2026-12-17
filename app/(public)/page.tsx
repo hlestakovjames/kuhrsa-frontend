@@ -763,6 +763,7 @@ export default async function HomePage() {
                     src={story.image}
                     alt={story.imageAlt || story.title}
                     fill
+                    unoptimized
                     sizes="(max-width: 1024px) 100vw, 33vw"
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />
