@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const PORTAL_LOGIN_URL =
-  "https://kuhrsa-portal.vercel.app/login";
+const PORTAL_BASE_URL =
+  process.env.NEXT_PUBLIC_PORTAL_URL ??
+  "https://portal.kuhrsa.nexushubgroup.co.ke";
 
-const PORTAL_REGISTER_URL =
-  "https://kuhrsa-portal.vercel.app/register";
+const PORTAL_LOGIN_URL = PORTAL_BASE_URL + "/login";
+const PORTAL_REGISTER_URL = PORTAL_BASE_URL + "/register";
 
 const exploreLinks = [
   ["About", "/about"],

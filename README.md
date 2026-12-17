@@ -28,6 +28,14 @@ npm run dev
 
 Open the local URL printed by Next.js in the terminal (the default is usually `http://localhost:3000`).
 
+## Production domains and configuration
+
+- Public website: `https://kuhrsa.nexushubgroup.co.ke`
+- Member and administration portal: `https://portal.kuhrsa.nexushubgroup.co.ke`
+- Central API: `https://api.kuhrsa.nexushubgroup.co.ke`
+
+Set `NEXT_PUBLIC_PORTAL_URL` to the member portal origin. `NEXT_PUBLIC_API_URL` should point to the central API in the Vercel Production environment; retain `http://localhost:3001` for local development. Keep the previous Vercel deployment URLs available during the migration until DNS, API connectivity, login, registration and email flows have been verified.
+
 ## Available scripts
 
 ```bash
