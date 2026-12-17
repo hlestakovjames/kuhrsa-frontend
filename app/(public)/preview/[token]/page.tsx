@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 import BlogArticleContent from "@/components/blog/BlogArticleContent";
+import GalleryCollectionRenderer, { type GalleryCollectionContent } from "@/components/gallery/GalleryCollectionRenderer";
 import CmsPageRenderer, { type CmsPagePreviewContent } from "@/components/cms/CmsPageRenderer";
 import type { BlogBodyBlock, BlogPost, BlogTaxonomy } from "@/lib/blog";
 
@@ -11,7 +12,7 @@ export const fetchCache = "force-no-store";
 
 type PreviewContent = Record<string, unknown>;
 type PreviewEnvelope = {
-  contentType: "PAGE" | "ARTICLE";
+  contentType: "PAGE" | "ARTICLE" | "GALLERY";
   revisionId: string;
   revisionNumber: number;
   expiresAt: string;
@@ -35,11 +36,13 @@ async function getPreview(token: string): Promise<PreviewEnvelope | null> {
     const raw: unknown = await response.json();
     if (!isRecord(raw)) return null;
     const content = isRecord(raw.content) ? raw.content : raw;
-    const contentType = raw.contentType === "ARTICLE"
-      ? "ARTICLE"
-      : raw.contentType === "PAGE" || Array.isArray(content.sections)
-        ? "PAGE"
-        : Array.isArray(content.body) ? "ARTICLE" : null;
+    const contentType = raw.contentType === "GALLERY"
+      ? "GALLERY"
+      : raw.contentType === "ARTICLE"
+        ? "ARTICLE"
+        : raw.contentType === "PAGE" || Array.isArray(content.sections)
+          ? "PAGE"
+          : Array.isArray(content.body) ? "ARTICLE" : null;
 
     if (!contentType || typeof content.title !== "string") return null;
     return {
@@ -69,6 +72,27 @@ function toPage(content: PreviewContent): CmsPagePreviewContent {
     seoDescription: typeof content.seoDescription === "string" ? content.seoDescription : null,
     heroImageUrl: typeof content.heroImageUrl === "string" ? content.heroImageUrl : null,
     heroImageAlt: typeof content.heroImageAlt === "string" ? content.heroImageAlt : null,
+  };
+}
+
+function toGallery(content: PreviewContent): GalleryCollectionContent {
+  const items = Array.isArray(content.items) ? content.items.filter(isRecord).map((item, index) => ({
+    mediaAssetId: asString(item.mediaAssetId, String(index)),
+    fileName: asString(item.fileName),
+    kind: item.kind === "VIDEO" ? "VIDEO" as const : "IMAGE" as const,
+    publicUrl: asString(item.publicUrl),
+    caption: typeof item.caption === "string" ? item.caption : null,
+    altText: typeof item.altText === "string" ? item.altText : null,
+  })).filter(item => !!item.publicUrl) : [];
+  return {
+    title: asString(content.title, "KUHRSA Gallery"),
+    slug: asString(content.slug),
+    description: typeof content.description === "string" ? content.description : null,
+    category: typeof content.category === "string" ? content.category : null,
+    coverImageUrl: typeof content.coverImageUrl === "string" ? content.coverImageUrl : null,
+    coverImageAlt: typeof content.coverImageAlt === "string" ? content.coverImageAlt : null,
+    featured: content.featured === true,
+    items,
   };
 }
 
@@ -141,10 +165,12 @@ export default async function CmsContentPreview({
   return (
     <>
       <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-center text-xs font-bold text-amber-900">
-        PRIVATE REVIEW PREVIEW · {preview.contentType === "ARTICLE" ? "Article" : "Page"} · Revision {preview.revisionNumber} · Not published
+        PRIVATE REVIEW PREVIEW · {preview.contentType === "ARTICLE" ? "Article" : preview.contentType === "GALLERY" ? "Gallery" : "Page"} · Revision {preview.revisionNumber} · Not published
       </div>
       {preview.contentType === "PAGE" ? (
         <CmsPageRenderer page={toPage(preview.content)} />
+      ) : preview.contentType === "GALLERY" ? (
+        <GalleryCollectionRenderer gallery={toGallery(preview.content)} />
       ) : (
         <>
           {preview.content.taxonomySnapshotAvailable === false && (
