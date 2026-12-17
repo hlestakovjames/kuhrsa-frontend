@@ -39,16 +39,9 @@ Set `NEXT_PUBLIC_PORTAL_URL` to the member portal origin. `NEXT_PUBLIC_API_URL` 
 ## Available scripts
 
 ```bash
-# Development server
 npm run dev
-
-# Production build
 npm run build
-
-# Start the built application
 npm run start
-
-# Lint
 npm run lint
 ```
 
@@ -56,7 +49,7 @@ npm run lint
 
 This repository owns the public website presentation, public navigation and links into the authenticated portal. The public website is a separate application from the authenticated Member and Administration portal.
 
-The current architecture intends routine public organization content to be managed through approved backend content-management capabilities and delivered through public read APIs. The earlier source audit did not verify a complete live CMS/public-content API integration; public content was observed to be authored or locally supplied in the website. Do not describe the CMS or dynamic content delivery as operational until the backend contract and runtime integration are implemented and verified.
+Routine public organization content is intended to be managed through approved backend content-management capabilities and delivered through public read APIs. Do not describe CMS delivery as operational until the backend contract and runtime integration are implemented and verified.
 
 Do not move authentication, member administration or privileged business rules into the public website. Those responsibilities belong to the authenticated portal and backend API.
 
@@ -72,3 +65,11 @@ Do not move authentication, member administration or privileged business rules i
 ## Deployment
 
 Follow the current project-owner deployment process and controlled operations documentation. Do not deploy or change production configuration without explicit approval.
+
+## CMS private page preview
+
+The `/preview/[token]` route fetches an explicitly granted page revision server-side from the CMS public preview API. It renders within the existing public route-group layout and reuses the shared `PageHero` component. Preview pages are dynamic, no-store and noindex/nofollow; the backend grant expires after 30 minutes. Configure `CMS_API_URL` or `NEXT_PUBLIC_API_URL` for the API origin in the server environment. Never place API credentials in the public frontend.
+
+## Published CMS standard pages
+
+The root dynamic slug route resolves published CMS standard pages only when no existing static route matches. Existing specialized routes retain precedence and their current implementation. CMS slug resolution defaults to the verified organization code `KUHRSA`; `CMS_ORGANIZATION_CODE` is a server-only override. Public reads use a 60-second revalidation window. Runtime review requires the companion backend API and portal controls to be available in a non-production environment.
