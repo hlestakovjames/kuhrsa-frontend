@@ -1,3 +1,6 @@
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 import GalleryCategoryLanding from "@/components/gallery/GalleryCategoryLanding";
 
 export default function GalleryEventsPage() {
