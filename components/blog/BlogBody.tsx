@@ -25,11 +25,11 @@ export default function BlogBody({ blocks }: { blocks: BlogBodyBlock[] }) {
         if (type === "HEADING") return <h2 key={index}>{heading || text}</h2>;
         if (type === "QUOTE") return text ? <blockquote key={index}>{text}</blockquote> : null;
         if (type === "LIST") {
-          const items = Array.isArray(block.items) ? block.items : text.split("\\n");
+          const items = Array.isArray(block.items) ? block.items : text.split(/\r?\n/);
           return <ul key={index}>{items.map((item, itemIndex) => String(item).trim() ? <li key={itemIndex}>{String(item).trim()}</li> : null)}</ul>;
         }
 
-        const paragraphs = text.split(/\\n\\s*\\n/).map(value => value.trim()).filter(Boolean);
+        const paragraphs = text.split(/\r?\n\s*\r?\n/).map(value => value.trim()).filter(Boolean);
         if (!heading && paragraphs.length === 0) return null;
         return (
           <div key={index}>
