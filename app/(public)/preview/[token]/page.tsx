@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import BlogArticleContent from "@/components/blog/BlogArticleContent";
 import GalleryCollectionRenderer, { type GalleryCollectionContent } from "@/components/gallery/GalleryCollectionRenderer";
+import BannerPreviewRenderer, { type BannerPreviewContent } from "@/components/site/BannerPreviewRenderer";
 import CmsPageRenderer, { type CmsPagePreviewContent } from "@/components/cms/CmsPageRenderer";
 import type { BlogBodyBlock, BlogPost, BlogTaxonomy } from "@/lib/blog";
 
@@ -12,7 +13,7 @@ export const fetchCache = "force-no-store";
 
 type PreviewContent = Record<string, unknown>;
 type PreviewEnvelope = {
-  contentType: "PAGE" | "ARTICLE" | "GALLERY";
+  contentType: "PAGE" | "ARTICLE" | "GALLERY" | "BANNER";
   revisionId: string;
   revisionNumber: number;
   expiresAt: string;
@@ -25,7 +26,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 async function getPreview(token: string): Promise<PreviewEnvelope | null> {
-  const apiUrl = (process.env.CMS_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "");
+  const apiUrl = (process.env.CMS_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "https://api.kuhrsa.nexushubgroup.co.ke").replace(/\/+$/, "");
   try {
     const response = await fetch(
       `${apiUrl}/cms/public/preview/${encodeURIComponent(token)}`,
@@ -36,8 +37,10 @@ async function getPreview(token: string): Promise<PreviewEnvelope | null> {
     const raw: unknown = await response.json();
     if (!isRecord(raw)) return null;
     const content = isRecord(raw.content) ? raw.content : raw;
-    const contentType = raw.contentType === "GALLERY"
-      ? "GALLERY"
+    const contentType = raw.contentType === "BANNER"
+      ? "BANNER"
+      : raw.contentType === "GALLERY"
+        ? "GALLERY"
       : raw.contentType === "ARTICLE"
         ? "ARTICLE"
         : raw.contentType === "PAGE" || Array.isArray(content.sections)
@@ -72,6 +75,18 @@ function toPage(content: PreviewContent): CmsPagePreviewContent {
     seoDescription: typeof content.seoDescription === "string" ? content.seoDescription : null,
     heroImageUrl: typeof content.heroImageUrl === "string" ? content.heroImageUrl : null,
     heroImageAlt: typeof content.heroImageAlt === "string" ? content.heroImageAlt : null,
+  };
+}
+
+function toBanner(content: PreviewContent): BannerPreviewContent {
+  return {
+    title: asString(content.title, "KUHRSA banner"),
+    eyebrow: typeof content.eyebrow === "string" ? content.eyebrow : null,
+    message: asString(content.message),
+    mediaUrl: asString(content.mediaUrl),
+    mediaAlt: typeof content.mediaAlt === "string" ? content.mediaAlt : null,
+    ctaLabel: typeof content.ctaLabel === "string" ? content.ctaLabel : null,
+    ctaUrl: typeof content.ctaUrl === "string" ? content.ctaUrl : null,
   };
 }
 
@@ -165,10 +180,12 @@ export default async function CmsContentPreview({
   return (
     <>
       <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-center text-xs font-bold text-amber-900">
-        PRIVATE REVIEW PREVIEW · {preview.contentType === "ARTICLE" ? "Article" : preview.contentType === "GALLERY" ? "Gallery" : "Page"} · Revision {preview.revisionNumber} · Not published
+        PRIVATE REVIEW PREVIEW · {preview.contentType === "ARTICLE" ? "Article" : preview.contentType === "GALLERY" ? "Gallery" : preview.contentType === "BANNER" ? "Banner" : "Page"} · Revision {preview.revisionNumber} · Not published
       </div>
       {preview.contentType === "PAGE" ? (
         <CmsPageRenderer page={toPage(preview.content)} />
+      ) : preview.contentType === "BANNER" ? (
+        <BannerPreviewRenderer banner={toBanner(preview.content)} />
       ) : preview.contentType === "GALLERY" ? (
         <GalleryCollectionRenderer gallery={toGallery(preview.content)} previewMode />
       ) : (

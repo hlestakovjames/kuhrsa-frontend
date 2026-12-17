@@ -9,6 +9,8 @@ export type HeroSlide = {
   eyebrow: string;
   title: string;
   description: string;
+  unoptimized?: boolean;
+  imageAlt?: string;
   cta?: {
     label: string;
     href: string;
@@ -63,11 +65,12 @@ export default function HeroSlider({
         >
           <Image
             src={slide.image}
-            alt=""
+            alt={slide.imageAlt || ""}
             fill
             priority={index === 0}
             sizes="100vw"
             className="object-cover"
+            unoptimized={slide.unoptimized}
           />
 
           {/* Low-opacity readability overlay */}

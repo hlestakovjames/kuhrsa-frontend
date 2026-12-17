@@ -5,6 +5,7 @@ import HeroSlider, {
   type HeroSlide,
 } from "@/components/site/HeroSlider";
 import { getBlogPosts } from "@/lib/blog";
+import { getPublicBanners } from "@/lib/banners";
 
 const PORTAL_LOGIN_URL =
   "https://kuhrsa-portal.vercel.app/login";
@@ -163,6 +164,8 @@ const galleryAlbums = [
 ];
 
 export default async function HomePage() {
+  const cmsHeroSlides = await getPublicBanners("HOMEPAGE_HERO");
+  const activeHeroSlides = cmsHeroSlides.length ? cmsHeroSlides : heroSlides;
   const blogStories = await getBlogPosts()
     .then(posts => posts.slice(0, 3).map(post => ({
       title: post.title,
@@ -177,7 +180,7 @@ export default async function HomePage() {
   return (
     <>
       {/* 1. Hero */}
-      <HeroSlider slides={heroSlides} />
+      <HeroSlider slides={activeHeroSlides} />
 
       {/* 2. Quick Introduction */}
       <section className="bg-white">
