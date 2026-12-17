@@ -170,7 +170,7 @@ export default async function CmsContentPreview({
       {preview.contentType === "PAGE" ? (
         <CmsPageRenderer page={toPage(preview.content)} />
       ) : preview.contentType === "GALLERY" ? (
-        <GalleryCollectionRenderer gallery={toGallery(preview.content)} />
+        <GalleryCollectionRenderer gallery={toGallery(preview.content)} previewMode />
       ) : (
         <>
           {preview.content.taxonomySnapshotAvailable === false && (

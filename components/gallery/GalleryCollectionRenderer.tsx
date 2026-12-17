@@ -23,7 +23,7 @@ export type GalleryCollectionContent = {
   items: GalleryCollectionItem[];
 };
 
-export default function GalleryCollectionRenderer({ gallery }: { gallery: GalleryCollectionContent }) {
+export default function GalleryCollectionRenderer({ gallery, previewMode = false }: { gallery: GalleryCollectionContent; previewMode?: boolean }) {
   const cover = gallery.coverImageUrl || gallery.items.find(item => item.kind === "IMAGE")?.publicUrl || "/images/kuhrsa/general/STUDENTS.jpeg";
   return (
     <>
@@ -60,7 +60,7 @@ export default function GalleryCollectionRenderer({ gallery }: { gallery: Galler
               <p className="mt-3 text-sm leading-7 text-black/60">Please check back for the published gallery.</p>
             </div>
           )}
-          <ShareButtons title={gallery.title} url={`/gallery/${gallery.slug}`} label="Share this gallery" />
+          {!previewMode && <ShareButtons title={gallery.title} url={`/gallery/${gallery.slug}`} label="Share this gallery" /> }
         </div>
       </section>
       <section className="bg-[#F4FAFC]">
