@@ -6,7 +6,7 @@ export type GalleryCollection = GalleryCollectionContent & {
   publishedAt: string | null;
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://api.kuhrsa.nexushubgroup.co.ke").replace(/\/+$/, "");
 const ORGANIZATION_CODE = "KUHRSA";
 
 async function request(path: string): Promise<unknown> {
