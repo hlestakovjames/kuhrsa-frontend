@@ -73,3 +73,10 @@ The `/preview/[token]` route fetches an explicitly granted page revision server-
 ## Published CMS standard pages
 
 The root dynamic slug route resolves published CMS standard pages only when no existing static route matches. Existing specialized routes retain precedence and their current implementation. CMS slug resolution defaults to the verified organization code `KUHRSA`; `CMS_ORGANIZATION_CODE` is a server-only override. Public reads use a 60-second revalidation window. Runtime review requires the companion backend API and portal controls to be available in a non-production environment.
+
+
+## Page-specific CMS imagery
+
+Published CMS standard pages and secure page previews support a page-specific hero image and optional images on individual structured sections. These fields are populated from published media assets managed in the authenticated portal. The existing `PageHero` component and section card layout are reused; pages without a selected image continue to use the current default hero image and existing content presentation.
+
+The public frontend only reads published CMS content. Image URLs must belong to the configured Neon public-media bucket, which is allowed in `next.config.ts` for Next.js image optimization. Do not add Neon storage credentials to this public application. Page preview routes remain no-store and noindex/nofollow.
