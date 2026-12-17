@@ -26,7 +26,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 async function getPreview(token: string): Promise<PreviewEnvelope | null> {
-  const apiUrl = (process.env.CMS_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "");
+  const apiUrl = (process.env.CMS_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "https://api.kuhrsa.nexushubgroup.co.ke").replace(/\/+$/, "");
   try {
     const response = await fetch(
       `${apiUrl}/cms/public/preview/${encodeURIComponent(token)}`,
