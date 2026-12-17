@@ -14,6 +14,7 @@ export async function getPublicBanners(placement = "HOMEPAGE_HERO"): Promise<Her
       .map(row => ({
         image: typeof row.image === "string" ? row.image : "",
         unoptimized: true,
+        imageAlt: typeof row.imageAlt === 'string' ? row.imageAlt : '',
         eyebrow: typeof row.eyebrow === "string" ? row.eyebrow : "KUHRSA",
         title: typeof row.title === "string" ? row.title : "",
         description: typeof row.message === "string" ? row.message : "",
