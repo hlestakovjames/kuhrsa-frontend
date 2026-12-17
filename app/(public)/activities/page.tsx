@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import PublicContentCard from "@/components/site/PublicContentCard";
+import { formatPublicEventDate, getPublicActivities } from "@/lib/publicEvents";
 
 const featuredActivities = [
   {
@@ -96,7 +98,8 @@ const categories = [
   },
 ];
 
-export default function ActivitiesPage() {
+export default async function ActivitiesPage() {
+  const publishedActivities = await getPublicActivities();
   return (
     <>
       <PageHero
@@ -106,6 +109,32 @@ export default function ActivitiesPage() {
         image="/images/kuhrsa/general/STD@KISII.jpeg"
         imageAlt="KUHRSA students participating in activities"
       />
+
+      {publishedActivities.length > 0 ? (
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
+            <div className="max-w-3xl">
+              <p className="text-sm font-black uppercase tracking-[0.2em] text-[#168DB8]">Published Activities</p>
+              <h2 className="mt-3 text-4xl font-black tracking-tight md:text-5xl">Activities published by KUHRSA.</h2>
+              <p className="mt-5 leading-8 text-black/65">Explore current and upcoming activities announced through the KUHRSA administration platform.</p>
+            </div>
+            <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+              {publishedActivities.map((activity) => (
+                <PublicContentCard
+                  key={activity.id}
+                  href={`/activities/${activity.publicSlug}`}
+                  title={activity.title}
+                  category={activity.category ?? "KUHRSA Activity"}
+                  description={activity.publicSummary ?? activity.description}
+                  image={activity.coverImageUrl}
+                  meta={formatPublicEventDate(activity.startsAt)}
+                  featured={activity.isFeatured}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* Featured Activities */}
       <section className="bg-white">

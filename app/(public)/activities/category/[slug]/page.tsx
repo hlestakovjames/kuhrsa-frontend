@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import PublicContentCard from "@/components/site/PublicContentCard";
+import { formatPublicEventDate, getPublicActivities } from "@/lib/publicEvents";
 
 const categoryData = {
   academic: {
@@ -86,8 +88,10 @@ export default async function ActivityCategoryPage({
 }) {
   const { slug } = await params;
 
-  const category =
-    categoryData[slug as keyof typeof categoryData];
+  const publishedActivities = (await getPublicActivities()).filter((activity) => (activity.category ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") === slug);
+  const category = categoryData[slug as keyof typeof categoryData] ?? (publishedActivities.length > 0
+    ? { title: `${publishedActivities[0].category ?? "Activity"} Activities`, description: `Explore KUHRSA activities in the ${publishedActivities[0].category ?? "selected"} category.`, image: "/images/kuhrsa/general/STD@KISII.jpeg" }
+    : null);
 
   if (!category) {
     notFound();
@@ -127,6 +131,17 @@ export default async function ActivityCategoryPage({
               All Categories
             </Link>
           </div>
+
+          {publishedActivities.length > 0 ? (
+            <div className="mb-12">
+              <p className="text-sm font-black uppercase tracking-[0.2em] text-[#168DB8]">Published Activities</p>
+              <div className="mt-6 grid gap-7 md:grid-cols-2">
+                {publishedActivities.map((activity) => (
+                  <PublicContentCard key={activity.id} href={`/activities/${activity.publicSlug}`} title={activity.title} category={activity.category} description={activity.publicSummary ?? activity.description} image={activity.coverImageUrl} meta={formatPublicEventDate(activity.startsAt)} featured={activity.isFeatured} />
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           {categoryActivities.length > 0 ? (
             <div className="mt-12 grid gap-7 md:grid-cols-2">

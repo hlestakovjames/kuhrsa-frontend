@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import { formatPublicEventDate, getPublicActivities } from "@/lib/publicEvents";
 
 const activities = [
   {
@@ -28,7 +29,8 @@ const activities = [
   },
 ];
 
-export default function ActivityCalendarPage() {
+export default async function ActivityCalendarPage() {
+  const published = await getPublicActivities();
   return (
     <>
       <PageHero
@@ -57,6 +59,7 @@ export default function ActivityCalendarPage() {
               </p>
             </div>
 
+            {published.length > 0 ? <div className="mt-3 divide-y divide-black/10">{published.map((activity) => <Link key={activity.id} href={`/activities/${activity.publicSlug}`} className="group flex flex-col gap-3 py-6 md:flex-row md:items-center md:justify-between"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-[#168DB8]">{activity.category ?? "KUHRSA Activity"}</p><h3 className="mt-2 text-xl font-black text-[#0B2633]">{activity.title}</h3><p className="mt-1 text-xs text-black/50">{activity.venue?.name ?? "Venue to be announced"}</p></div><span className="font-bold text-[#F700BA]">{formatPublicEventDate(activity.startsAt)} →</span></Link>)}</div> : null}
             <div className="mt-3 divide-y divide-black/10">
               {activities.map((activity) => (
                 <Link
