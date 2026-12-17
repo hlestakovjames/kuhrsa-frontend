@@ -113,7 +113,7 @@ function mapArticle(raw: Record<string, unknown>): BlogPost {
 async function request(path: string): Promise<unknown> {
   const response = await fetch(getEndpoint(path), {
     headers: { Accept: "application/json" },
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
 
   if (response.status === 404) {
